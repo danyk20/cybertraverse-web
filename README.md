@@ -1,65 +1,45 @@
-# Welcome to your Lovable project
+# cybertraverse-web
 
-## Project info
+Personal website of Daniel Košč (https://danielkosc.eu), built as a single-page app with
+Vite, React, TypeScript, Tailwind CSS and shadcn/ui. It covers cybersecurity, finance and
+travel, with blog posts for each section.
 
-**URL**: https://lovable.dev/projects/0cc0f276-84b6-4387-84df-ed9629e47e9b
+## Stack
 
-## How can I edit this code?
+- Vite + React 18 + TypeScript
+- Tailwind CSS with shadcn/ui components (Radix UI primitives)
+- React Router for client-side routing
+- framer-motion, three.js and recharts for visuals and animation
 
-There are several ways of editing your application.
+## Development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/0cc0f276-84b6-4387-84df-ed9629e47e9b) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js 18 or newer.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm ci           # install dependencies from package-lock.json
+npm run dev      # start the dev server
+npm run build    # type-check-free production build into dist/
+npm run preview  # serve the production build locally
+npm run lint     # run ESLint
 ```
 
-**Edit a file directly in GitHub**
+## Project layout
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- `src/pages/` – top-level pages (`Index`, `Cybersecurity`, `Finance`, `Travel`, `PageNotFound`)
+- `src/pages/cyber/`, `src/pages/finance/` – individual blog post components, loaded by id
+- `src/components/` – page sections and shared layout; `src/components/ui/` holds shadcn/ui components
+- `public/` – static assets (images, video, `404.html`)
 
-**Use GitHub Codespaces**
+Blog routes follow `/<section>/blog/<id>`. A post id maps to a file in the section's folder.
+An id without a matching file shows the "Page Not Available" view.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Deployment
 
-## What technologies are used for this project?
+The site is deployed to GitHub Pages with a custom domain:
 
-This project is built with .
+```sh
+npm run deploy   # builds, then publishes dist/ with gh-pages (CNAME: danielkosc.eu)
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/0cc0f276-84b6-4387-84df-ed9629e47e9b) and click on Share -> Publish.
+Client-side routes are handled on GitHub Pages by `public/404.html`, which redirects to
+`/?/<path>`, and by the matching script in `index.html` that restores the original path.

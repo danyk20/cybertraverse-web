@@ -8,17 +8,22 @@ const CyberBlogPost = () => {
     const [BlogComponent, setBlogComponent] = useState<React.FC | null>(null);
 
     useEffect(() => {
+        let cancelled = false;
         const loadBlog = async () => {
             try {
                 const Blog = await import(`./cyber/${id}.tsx`);
-                setBlogComponent(() => Blog.default);
+                if (!cancelled) setBlogComponent(() => Blog.default);
             } catch (error) {
                 console.error(`Error loading blog post cyber/${id}:`, error);
-                setBlogComponent(() => () => <ErrorBlog redirectPath="/cybersecurity" category="Cybersecurity"/>);
+                if (!cancelled) setBlogComponent(() => () => <ErrorBlog redirectPath="/cybersecurity" category="Cybersecurity"/>);
             }
         };
 
         loadBlog();
+
+        return () => {
+            cancelled = true;
+        };
     }, [id]);
 
     if (!BlogComponent) {

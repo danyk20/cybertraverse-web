@@ -8,17 +8,22 @@ const FinanceBlogPost = () => {
   const [BlogComponent, setBlogComponent] = useState<React.FC | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const loadBlog = async () => {
       try {
         const Blog = await import(`./finance/${id}.tsx`);
-        setBlogComponent(() => Blog.default);
+        if (!cancelled) setBlogComponent(() => Blog.default);
       } catch (error) {
         console.error(`Error loading blog post finance/${id}:`, error);
-        setBlogComponent(() => () => <ErrorBlog redirectPath="/finance"  category="Finance" />);
+        if (!cancelled) setBlogComponent(() => () => <ErrorBlog redirectPath="/finance"  category="Finance" />);
       }
     };
 
     loadBlog();
+
+    return () => {
+            cancelled = true;
+        };
   }, [id]);
 
   if (!BlogComponent) {
