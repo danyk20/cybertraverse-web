@@ -8,17 +8,22 @@ const TravelBlogPost = () => {
   const [BlogComponent, setBlogComponent] = useState<React.FC | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const loadBlog = async () => {
       try {
         const Blog = await import(`./travel/${id}.tsx`);
-        setBlogComponent(() => Blog.default);
+        if (!cancelled) setBlogComponent(() => Blog.default);
       } catch (error) {
         console.error(`Error loading blog post travel/${id}:`, error);
-        setBlogComponent(() => () => <ErrorBlog redirectPath="/travel"  category="Travel" />);
+        if (!cancelled) setBlogComponent(() => () => <ErrorBlog redirectPath="/travel"  category="Travel" />);
       }
     };
 
     loadBlog();
+
+    return () => {
+            cancelled = true;
+        };
   }, [id]);
 
   if (!BlogComponent) {

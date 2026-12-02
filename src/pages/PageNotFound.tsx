@@ -9,6 +9,10 @@ const PageNotFound: React.FC = () => {
     const canvasContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        const listenerController = new AbortController();
+        const { signal } = listenerController;
+        let frameId2D = 0;
+        let frameId3D = 0;
         const canvas = canvasRef.current;
         if (!canvas) return;
 
@@ -75,7 +79,7 @@ const PageNotFound: React.FC = () => {
                 particle.draw();
             });
 
-            requestAnimationFrame(animate);
+            frameId2D = requestAnimationFrame(animate);
         }
 
         createParticles();
@@ -92,6 +96,7 @@ const PageNotFound: React.FC = () => {
 
 
         if (!canvasContainerRef.current) return;
+        const container = canvasContainerRef.current;
 
         // Set up the scene
         const scene = new THREE.Scene();
@@ -182,7 +187,7 @@ const PageNotFound: React.FC = () => {
 
         document.addEventListener('mousedown', () => {
             isDragging = true;
-        });
+        }, { signal });
 
         document.addEventListener('mousemove', (e) => {
             if (isDragging) {
@@ -200,11 +205,11 @@ const PageNotFound: React.FC = () => {
                 x: e.clientX,
                 y: e.clientY
             };
-        });
+        }, { signal });
 
         document.addEventListener('mouseup', () => {
             isDragging = false;
-        });
+        }, { signal });
 
         // Handle touch events for mobile
         document.addEventListener('touchstart', (e) => {
@@ -213,7 +218,7 @@ const PageNotFound: React.FC = () => {
                 x: e.touches[0].clientX,
                 y: e.touches[0].clientY
             };
-        });
+        }, { signal });
 
         document.addEventListener('touchmove', (e) => {
             if (isDragging) {
@@ -230,11 +235,11 @@ const PageNotFound: React.FC = () => {
                 x: e.touches[0].clientX,
                 y: e.touches[0].clientY
             };
-        });
+        }, { signal });
 
         document.addEventListener('touchend', () => {
             isDragging = false;
-        });
+        }, { signal });
 
         // Handle window resize
         const handleResize_cubes = () => {
@@ -247,7 +252,7 @@ const PageNotFound: React.FC = () => {
 
         // Animation loop
         function animate_cubes() {
-            requestAnimationFrame(animate_cubes);
+            frameId3D = requestAnimationFrame(animate_cubes);
 
             if (!formed) {
                 formationTimer++;
@@ -306,19 +311,14 @@ const PageNotFound: React.FC = () => {
 
         // Cleanup
         return () => {
-            document.removeEventListener('mousedown', () => { isDragging = true; });
-            document.removeEventListener('mouseup', () => { isDragging = false; });
-            document.removeEventListener('mousemove', () => {});
-            document.removeEventListener('touchstart', () => {});
-            document.removeEventListener('touchmove', () => {});
-            document.removeEventListener('touchend', () => {});
+            listenerController.abort();
+            cancelAnimationFrame(frameId2D);
+            cancelAnimationFrame(frameId3D);
             window.removeEventListener('resize', handleResize_cubes);
             window.removeEventListener('resize', handleResize);
 
-            if (canvasContainerRef.current) {
-                while (canvasContainerRef.current.firstChild) {
-                    canvasContainerRef.current.removeChild(canvasContainerRef.current.firstChild);
-                }
+            while (container.firstChild) {
+                container.removeChild(container.firstChild);
             }
 
             renderer.dispose();
